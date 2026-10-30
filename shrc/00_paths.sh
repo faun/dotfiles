@@ -70,4 +70,6 @@ if [[ -d "$HOME/bin" ]]; then
   PATH="$HOME/bin:$PATH"
 fi
 
+PATH="/Users/faun.winter/.bun/bin:$PATH"
+
 export PATH
