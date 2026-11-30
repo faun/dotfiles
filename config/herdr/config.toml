@@ -29,7 +29,7 @@ onboarding = false
 #   Ctrl+a r        reload this config              [tmux: prefix r]
 #
 # Prefix-less (no Ctrl+a needed):
-#   Shift+Left / Shift+Right   previous / next tab  [tmux: bind -n S-Left/Right]
+#   Ctrl+Shift+Left / Ctrl+Shift+Right   previous / next tab
 #
 # Where Herdr's model differs from tmux (no exact equivalent):
 #   - Resize is a mode (Ctrl+a Shift+R), not one-shot Ctrl+a H/J/K/L. Herdr's
@@ -49,8 +49,8 @@ split_horizontal = "prefix+minus"      # tmux: prefix - / \
 # Tabs (tmux windows).
 new_tab      = "prefix+c"                     # tmux: new-window
 rename_tab   = "prefix+comma"                 # tmux: prefix ,
-next_tab     = ["prefix+n", "shift+right"]    # tmux: prefix n + bind -n S-Right
-previous_tab = ["prefix+p", "shift+left"]     # tmux: prefix p + bind -n S-Left
+next_tab     = ["prefix+n", "ctrl+shift+right"]   # tmux: prefix n
+previous_tab = ["prefix+p", "ctrl+shift+left"]    # tmux: prefix p
 switch_tab   = "prefix+1..9"                  # jump straight to tab N (base-index 1)
 
 # Pane focus (tmux: vim-tmux-navigator h/j/k/l). These equal Herdr's defaults;
