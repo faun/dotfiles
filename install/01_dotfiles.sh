@@ -112,9 +112,44 @@ linkFile() {
   fi
 }
 
+# Installers (Chef, bun, and others) append machine-specific lines to these, so
+# they get a local file that sources the repo copy instead of a symlink. That
+# keeps those edits out of the repo.
+wrapped=(zprofile zshrc)
+
+isWrapped() {
+  for file in "${wrapped[@]}"; do
+    if [[ "$file" == "$1" ]]; then
+      return 0
+    fi
+  done
+  return 1
+}
+
+writeWrapper() {
+  local source=$1
+  local target=$2
+  local line="source \"${source}\""
+
+  if [[ -L "$target" ]]; then
+    rm "$target"
+  fi
+
+  if [[ ! -e "$target" ]]; then
+    echo "Writing wrapper $target => $source"
+    printf '%s\n' "$line" >"$target"
+  elif ! grep -qxF "$line" "$target"; then
+    echo "WARNING: $target exists but does not contain: $line"
+  fi
+}
+
 for name in *; do
   source="${DIR:?}/${name:?}"
   target="$HOME/.$name"
 
-  linkFile $name $source $target
+  if isWrapped "$name"; then
+    writeWrapper "$source" "$target"
+  else
+    linkFile $name $source $target
+  fi
 done
