@@ -37,6 +37,10 @@ Add any additional configuration settings to `~/.local.sh` and these will be sou
 
 Things that can be added to this file include custom aliases, configuration settings, private environment variables, paths, etc.
 
+##### mise tools
+
+`config/mise/conf.d/dotfiles.toml` holds the runtimes the install steps need and is linked into `~/.config/mise/conf.d/`. Everything else is per machine and lives in `~/.config/mise/config.toml`, which `install/01_local_env.sh` seeds from `config/mise/config.toml.example` on first setup. That file overrides the shared one and is where `mise use -g` writes, so it is never a symlink into this repo.
+
 ##### Secrets (1Password → local cache → env vars)
 
 `zsh/05_secrets.sh` provides three commands for loading secrets from 1Password into shell env vars, cached locally so shell startup never blocks on a biometric prompt. On macOS the cache is the login Keychain; on Linux it is one `systemd-creds encrypt --user` blob per secret in `~/.config/secret_store/values/<NAME>.cred` (override with `SECRET_STORE_DIR`), bound to the host's credential key (plus TPM2 if present), your UID and the secret's name, so a copied or renamed file won't decrypt. Needs systemd ≥ 256; without `systemd-creds` it refuses rather than storing plaintext. With no TPM, root or someone with the raw disk can still recover the host key.

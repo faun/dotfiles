@@ -1,0 +1,8 @@
+# Runtimes the install steps depend on (go modules, npm packages, python
+# packages). Machine-specific tools and pins belong in ~/.config/mise/config.toml,
+# which overrides this file. Don't move them here: `mise use -g` writes to
+# config.toml, and that must not be a symlink into this repo.
+[tools]
+go = "latest"
+node = "latest"
+python = "latest"
