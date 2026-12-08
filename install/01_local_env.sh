@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Seed ~/.local.sh from local.sh.example on first setup. ~/.local.sh is
-# machine-local and never tracked in dotfiles, so this only copies the
-# example when no ~/.local.sh exists yet -- an existing file (real or from a
-# prior run) is left untouched.
+# Seed machine-local files from their tracked examples on first setup. These
+# files are never tracked in dotfiles, so an example is only copied when the
+# target doesn't exist yet; an existing file is left untouched.
 
 set -eou pipefail
 
@@ -10,12 +9,16 @@ cd "$(dirname "$0")" || exit 1
 cd .. || exit 1
 DIR="$(pwd)"
 
-TARGET="${HOME:?}/.local.sh"
-SOURCE="$DIR/local.sh.example"
+seed() {
+  local source="$1" target="$2"
+  if [[ -e "$target" || -L "$target" ]]; then
+    echo "$target already exists, leaving it alone"
+  else
+    mkdir -p "$(dirname "$target")"
+    cp "$source" "$target"
+    echo "Seeded $target from $source"
+  fi
+}
 
-if [[ -f "$TARGET" ]]; then
-  echo "~/.local.sh already exists, leaving it alone"
-else
-  cp "$SOURCE" "$TARGET"
-  echo "Seeded ~/.local.sh from local.sh.example"
-fi
+seed "$DIR/local.sh.example" "${HOME:?}/.local.sh"
+seed "$DIR/config/mise/config.toml.example" "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"

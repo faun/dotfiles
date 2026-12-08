@@ -1,0 +1,12 @@
+# Per-machine mise tools. install/01_local_env.sh copies this to
+# ~/.config/mise/config.toml when that file doesn't exist. Delete what this
+# machine doesn't need.
+[tools]
+bun = "latest"
+dotslash = "latest"
+golangci-lint = "latest"
+lua-language-server = "latest"
+opentofu = "latest"
+ruby = "latest"
+usage = "latest"
+yq = "latest"
