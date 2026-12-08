@@ -1,0 +1,10 @@
+# Per-machine completion changes, sourced by zsh/02_completions.sh after the
+# defaults are set. install/01_local_env.sh copies this to
+# ~/.config/zsh/completions.zsh when that file doesn't exist.
+
+# Tools whose `<tool> completion zsh` output is cached into fpath:
+# completion_cache_tools+=(mise)
+# completion_cache_tools=(${completion_cache_tools:#docker})
+
+# Tools with a bash-style completer, as tool=completer:
+# bash_completers+=(terraform=terraform)
