@@ -219,6 +219,60 @@ herdr_attach() {
   command hc "$@"
 }
 
+# One picker row per live hc terminal: the address, a tab, then the display
+# line. Claude Code records each session's name and status in
+# ~/.claude/sessions/<pid>.json, so the terminal's foreground pid finds it;
+# other programs fall back to the hc name.
+_hc_rows() {
+  local t info pid sess
+  command hc ls --json 2>/dev/null | jq -r '.terminals[].address' |
+    while read -r t; do
+      info="$(command hc get "$t" --json 2>/dev/null)" || continue
+      pid="$(jq -r '.foreground.pid // empty' <<<"$info")"
+      sess="$HOME/.claude/sessions/$pid.json"
+      [[ -n $pid && -f $sess ]] || sess=/dev/null
+      jq -r --slurpfile s "$sess" --arg home "$HOME" '
+        def pad(n): tostring
+          | if length > n then .[:n-1] + "…" else . + " " * (n - length) end;
+        ($s[0] // {}) as $c
+        | [ .address,
+            ([ (.address | pad(4)),
+               (($c.status // .status.state // .state) | pad(5)),
+               (($c.name // .name // .foreground.name // "-") | pad(28)),
+               ((.title // "") | pad(36)),
+               ((.foreground.cwd // .cwd) | sub("^" + $home; "~")) ]
+             | join("  ")) ]
+        | @tsv' <<<"$info"
+    done
+}
+
+# Pick an hc terminal by its Claude Code session name and attach. Detaching
+# (ctrl+\) returns here, so the list doubles as a switcher; esc leaves. Args
+# are a starting query, and a single match attaches without asking.
+hc_pick() {
+  if [[ -n ${HC_TERMINAL_ID:-} ]]; then
+    print -ru2 -- "hc: already inside hc terminal $HC_TERMINAL_ID (detach with ctrl+\\ first)"
+    return 1
+  fi
+  local query="$*" rows pick
+  local -a once=(--select-1 --exit-0)
+  [[ -n $query ]] || once=()
+  while :; do
+    rows="$(_hc_rows)"
+    [[ -n $rows ]] || { print -ru2 -- "hc: no live terminals"; return 1; }
+    pick="$(fzf --delimiter='\t' --with-nth=2 --no-sort --reverse \
+      --query="$query" "${once[@]}" \
+      --header='enter: attach   ctrl+\: back to this list   esc: quit' \
+      --preview='hc read {1} | tail -n "$FZF_PREVIEW_LINES"' \
+      --preview-window=down,60%,border-top <<<"$rows")" || return 0
+    command hc attach "${pick%%$'\t'*}"
+    query="" once=()
+  done
+}
+
+hc() { if (( $# == 0 )); then hc_pick; else command hc "$@"; fi }
+HC() { hc_pick "$@"; }
+
 # mkdir, cd into it
 mkcd() {
   mkdir -p "$*"
