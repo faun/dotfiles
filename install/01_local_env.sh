@@ -22,3 +22,4 @@ seed() {
 
 seed "$DIR/local.sh.example" "${HOME:?}/.local.sh"
 seed "$DIR/config/mise/config.toml.example" "${XDG_CONFIG_HOME:-$HOME/.config}/mise/config.toml"
+seed "$DIR/config/zsh/completions.zsh.example" "${XDG_CONFIG_HOME:-$HOME/.config}/zsh/completions.zsh"

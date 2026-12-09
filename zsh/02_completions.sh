@@ -54,8 +54,17 @@ _completion_cache_build() {
   fi
 }
 
+# Defaults for every machine. ~/.config/zsh/completions.zsh adjusts these per
+# machine; see config/zsh/completions.zsh.example.
+completion_cache_tools=(${=ZSH_COMPLETION_CACHE_TOOLS:-kubectl helm docker devspace database})
+# Tools that ship a bash-style completer instead, as tool=completer.
+bash_completers=(aws=aws_completer)
+_completion_local="${XDG_CONFIG_HOME:-$HOME/.config}/zsh/completions.zsh"
+[[ -r "$_completion_local" ]] && source "$_completion_local"
+unset _completion_local
+
 [[ -d "$_completion_cache_dir" ]] || mkdir -p "$_completion_cache_dir"
-for _tool in "${(@s: :)ZSH_COMPLETION_CACHE_TOOLS:-kubectl helm docker devspace database}"; do
+for _tool in $completion_cache_tools; do
   _completion_cache_build "$_tool"
 done
 unset _tool
@@ -113,6 +122,13 @@ compdef _git gb=git-branch
 (( $+commands[kubectl] )) && compdef k=kubectl
 
 autoload -U +X bashcompinit && bashcompinit
+
+for _entry in $bash_completers; do
+  if (( $+commands[${_entry#*=}] )); then
+    complete -C "$commands[${_entry#*=}]" "${_entry%%=*}"
+  fi
+done
+unset _entry completion_cache_tools bash_completers
 
 # matches case insensitive for lowercase
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
