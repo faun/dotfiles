@@ -50,6 +50,32 @@ fi
 # PATH edit in startup, so nothing re-introduces duplicates after this.
 path=($path)
 
+# Resume the Claude session a reboot killed in this Rex pane. Rex restores the
+# pane as a fresh shell; claude-config's rex-resume.sh hook leaves a record for
+# the pane only when Claude did not exit normally. Only the pane's own shell
+# (parent is the Rex server) acts on it, and only once, after startup finishes.
+if [[ -o interactive && -n $REX_BLOCK && -z $CLAUDECODE ]]; then
+  _rex_resume_file=${XDG_STATE_HOME:-$HOME/.local/state}/claude-rex/${REX_BLOCK//[^A-Za-z0-9._-]/_}
+  if [[ -f $_rex_resume_file && ${$(ps -o comm= -p $PPID):t} == rex ]]; then
+    _rex_resume() {
+      add-zsh-hook -d precmd _rex_resume
+      local sid dir
+      { read -r sid; read -r dir } < $_rex_resume_file
+      # Removed first, so a failed resume doesn't retry in the next shell.
+      rm -f $_rex_resume_file
+      unset _rex_resume_file
+      [[ -n $sid ]] || return
+      [[ -d $dir ]] && cd -- $dir
+      print -P "%F{8}Resuming Claude session $sid%f"
+      claude --resume $sid
+    }
+    autoload -Uz add-zsh-hook
+    add-zsh-hook precmd _rex_resume
+  else
+    unset _rex_resume_file
+  fi
+fi
+
 # Last in the file on purpose: anything below this never shows up in the profile.
 if [[ -n $DEBUG_STARTUP_TIME ]]; then
   zprof
